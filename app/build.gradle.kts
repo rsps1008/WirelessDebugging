@@ -5,7 +5,7 @@ plugins {
 android {
     namespace = "com.rsps1008.wirelessdebugging"
     compileSdk {
-        version = release(36) {
+        version = release(37) {
             minorApiLevel = 1
         }
     }
@@ -13,10 +13,9 @@ android {
     defaultConfig {
         applicationId = "com.rsps1008.wirelessdebugging"
         minSdk = 28
-        targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
-
+        targetSdk = 37
+        versionCode = 11
+        versionName = "1.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

@@ -7,14 +7,56 @@ import android.os.Bundle
 import android.provider.Settings
 import android.service.quicksettings.TileService
 import android.widget.Toast
+import android.view.ViewGroup
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 
 class MainActivity : AppCompatActivity() {
+    private var openWirelessDebuggingAfterNoticeDismiss = false
+
+    private companion object {
+        const val PREFERENCES_NAME = "wireless_debugging_preferences"
+        const val FIRST_LAUNCH_NOTICE_SHOWN = "first_launch_notice_shown"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        if (savedInstanceState == null) {
+        if (!getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
+                .getBoolean(FIRST_LAUNCH_NOTICE_SHOWN, false)) {
+            showFirstLaunchNotice()
+        } else if (savedInstanceState == null) {
             openWirelessDebuggingPage()
+        }
+    }
+
+    private fun showFirstLaunchNotice() {
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.first_launch_notice_title)
+            .setMessage(R.string.first_launch_notice_message)
+            .setPositiveButton(R.string.first_launch_notice_acknowledge) { _, _ ->
+                getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
+                    .edit()
+                    .putBoolean(FIRST_LAUNCH_NOTICE_SHOWN, true)
+                    .apply()
+                openWirelessDebuggingAfterNoticeDismiss = true
+            }
+            .setOnCancelListener { finish() }
+            .create()
+
+        dialog.setOnDismissListener {
+            if (openWirelessDebuggingAfterNoticeDismiss && !isFinishing) {
+                openWirelessDebuggingAfterNoticeDismiss = false
+                window.decorView.post { openWirelessDebuggingPage() }
+            }
+        }
+
+        dialog.show()
+        dialog.window?.apply {
+            setLayout(
+                (resources.displayMetrics.widthPixels * 0.85f).toInt(),
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
         }
     }
 
