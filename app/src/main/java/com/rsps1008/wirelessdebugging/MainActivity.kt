@@ -61,41 +61,52 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openWirelessDebuggingPage() {
-        val wirelessDebuggingComponent = ComponentName(
-            "com.android.settings",
+        val wirelessDebuggingComponentNames = listOf(
+            // HyperOS 3 / Android 17 renamed the tile service.
+            "com.android.settings.development.qstile.AdbWirelessDebuggingDevelopmentTile",
+            // Earlier Android and Settings versions use this service name.
             "com.android.settings.development.qstile.DevelopmentTiles\$WirelessDebugging"
         )
+        val openedWirelessDebuggingPage = wirelessDebuggingComponentNames.any { className ->
+            val intent = Intent(TileService.ACTION_QS_TILE_PREFERENCES).apply {
+                // Do not resolve this intent in the caller: Settings owns this
+                // private, non-exported tile service and resolves the extra.
+                putExtra(
+                    Intent.EXTRA_COMPONENT_NAME,
+                    ComponentName("com.android.settings", className)
+                )
+            }
+            try {
+                startActivity(intent)
+                true
+            } catch (_: ActivityNotFoundException) {
+                false
+            }
+        }
 
-        val directIntent = Intent(TileService.ACTION_QS_TILE_PREFERENCES).apply {
-            putExtra(Intent.EXTRA_COMPONENT_NAME, wirelessDebuggingComponent)
+        if (openedWirelessDebuggingPage) {
+            finish()
+            return
         }
 
         val developerOptionsIntent = Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
-
         try {
-            when {
-                directIntent.resolveActivity(packageManager) != null -> {
-                    startActivity(directIntent)
-                }
-                developerOptionsIntent.resolveActivity(packageManager) != null -> {
-                    startActivity(developerOptionsIntent)
-                }
-                else -> {
-                    Toast.makeText(
-                        this,
-                        "找不到可開啟的開發者選項頁面",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
+            if (developerOptionsIntent.resolveActivity(packageManager) != null) {
+                startActivity(developerOptionsIntent)
+            } else {
+                showSettingsUnavailableMessage()
             }
         } catch (_: ActivityNotFoundException) {
+            showSettingsUnavailableMessage()
+        }
+        finish()
+    }
+
+    private fun showSettingsUnavailableMessage() {
             Toast.makeText(
                 this,
                 "找不到可開啟的開發者選項頁面",
                 Toast.LENGTH_LONG
             ).show()
-        } finally {
-            finish()
-        }
     }
 }
