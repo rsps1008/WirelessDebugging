@@ -1,5 +1,8 @@
 <resources>
     <string name="app_name">無線偵錯</string>
+    <string name="settings_title">設定</string>
+    <string name="return_to_developer_options">按返回鍵時回到開發人員選項</string>
+    <string name="return_to_developer_options_description">適用於 Android 17 以上。從捷徑開啟「無線偵錯」後，按返回鍵會回到「開發人員選項」。</string>
     <string name="first_launch_notice_title">使用前提醒</string>
     <string name="first_launch_notice_message">必須先打開「開發人員選項」，才能正常使用無線偵錯功能。</string>
     <string name="first_launch_notice_acknowledge">我知道了，不再提示</string>

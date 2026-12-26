@@ -3,6 +3,7 @@ package com.rsps1008.wirelessdebugging
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.service.quicksettings.TileService
@@ -15,14 +16,15 @@ class MainActivity : AppCompatActivity() {
     private var openWirelessDebuggingAfterNoticeDismiss = false
 
     private companion object {
-        const val PREFERENCES_NAME = "wireless_debugging_preferences"
         const val FIRST_LAUNCH_NOTICE_SHOWN = "first_launch_notice_shown"
+        const val NEW_WIRELESS_DEBUGGING_TILE =
+            "com.android.settings.development.qstile.AdbWirelessDebuggingDevelopmentTile"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        if (!getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
+        if (!getSharedPreferences(WirelessDebuggingPreferences.NAME, MODE_PRIVATE)
                 .getBoolean(FIRST_LAUNCH_NOTICE_SHOWN, false)) {
             showFirstLaunchNotice()
         } else if (savedInstanceState == null) {
@@ -35,7 +37,7 @@ class MainActivity : AppCompatActivity() {
             .setTitle(R.string.first_launch_notice_title)
             .setMessage(R.string.first_launch_notice_message)
             .setPositiveButton(R.string.first_launch_notice_acknowledge) { _, _ ->
-                getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
+                getSharedPreferences(WirelessDebuggingPreferences.NAME, MODE_PRIVATE)
                     .edit()
                     .putBoolean(FIRST_LAUNCH_NOTICE_SHOWN, true)
                     .apply()
@@ -61,9 +63,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openWirelessDebuggingPage() {
+        val developerOptionsIntent = Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+        val returnToDeveloperOptions = Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN &&
+            getSharedPreferences(WirelessDebuggingPreferences.NAME, MODE_PRIVATE)
+                .getBoolean(WirelessDebuggingPreferences.RETURN_TO_DEVELOPER_OPTIONS, false)
         val wirelessDebuggingComponentNames = listOf(
             // HyperOS 3 / Android 17 renamed the tile service.
-            "com.android.settings.development.qstile.AdbWirelessDebuggingDevelopmentTile",
+            NEW_WIRELESS_DEBUGGING_TILE,
             // Earlier Android and Settings versions use this service name.
             "com.android.settings.development.qstile.DevelopmentTiles\$WirelessDebugging"
         )
@@ -77,7 +83,14 @@ class MainActivity : AppCompatActivity() {
                 )
             }
             try {
-                startActivity(intent)
+                if (returnToDeveloperOptions && className == NEW_WIRELESS_DEBUGGING_TILE &&
+                    developerOptionsIntent.resolveActivity(packageManager) != null
+                ) {
+                    // Keep Developer options under the shortcut page so Back can return to it.
+                    startActivities(arrayOf(developerOptionsIntent, intent))
+                } else {
+                    startActivity(intent)
+                }
                 true
             } catch (_: ActivityNotFoundException) {
                 false
@@ -89,7 +102,6 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        val developerOptionsIntent = Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
         try {
             if (developerOptionsIntent.resolveActivity(packageManager) != null) {
                 startActivity(developerOptionsIntent)

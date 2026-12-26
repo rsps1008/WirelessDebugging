@@ -1,5 +1,8 @@
 <resources>
     <string name="app_name">Wireless Debugging</string>
+    <string name="settings_title">Settings</string>
+    <string name="return_to_developer_options">Return to Developer options</string>
+    <string name="return_to_developer_options_description">On Android 17 and later, pressing Back from Wireless debugging opened by this shortcut returns to Developer options.</string>
     <string name="first_launch_notice_title">Usage notice</string>
     <string name="first_launch_notice_message">Developer options must be enabled before Wireless Debugging can be used.</string>
     <string name="first_launch_notice_acknowledge">Got it, don\'t show this again</string>
